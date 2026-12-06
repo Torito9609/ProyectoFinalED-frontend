@@ -90,6 +90,7 @@ control con bitácora, escena isométrica con las máquinas, y rutas por compañ
 | F14 | `feat: pestaña de la ensambladora` | 4 | Una tarjeta por línea con el selector de producto, la estación y lo vendido; los vendidos en la etiqueta del mapa |
 | F15 | `feat: costo de la fábrica nueva` | 5 | El formulario de crear compañía muestra el costo, que se duplica, y se deshabilita cuando ya no alcanza |
 | F16 | `docs: README de la Entrega 3` | 6 | Las cuatro vistas, las estructuras nuevas y la captura del mapa |
+| F17 | `fix: etiqueta del camión encimada en el mapa` | — | Cerca de la ensambladora o de su fábrica el camión no muestra etiqueta; alturas escalonadas por compañía |
 
 **Pendiente (opcional, proponer antes de empezar):**
 - Modelos 3D por tipo de máquina hechos en código (hoy todas son la misma caja con baliza).

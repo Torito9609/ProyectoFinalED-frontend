@@ -14,6 +14,14 @@ const SEPARACION = 4
 const ANCHO_CALLE = 0.7
 /** Cuánto se separa una fábrica de su intersección, hacia afuera de la ciudad. */
 const RETIRO_FABRICA = 1.9
+/**
+ * Distancia a la ensambladora o a su fábrica por debajo de la cual el camión no muestra su etiqueta:
+ * en la vista isométrica se encimaría con la etiqueta del edificio. El camión se reconoce por su color,
+ * y el panel del mapa sigue dando sus cifras.
+ */
+const DISTANCIA_SIN_ETIQUETA = 2.6
+/** Diferencia de altura entre las etiquetas de camiones de compañías distintas, para que no se tapen. */
+const ESCALON_ETIQUETA = 0.45
 
 /** Posición en el piso del nodo `nodo`: fila `nodo / lado`, columna `nodo % lado`, centrado en el origen. */
 function posicionNodo(nodo: number, lado: number): [number, number] {
@@ -70,6 +78,12 @@ function ubicacionCamion(camion: CamionApi, mapa: Mapa, nodoFabrica: number): { 
 function CamionCiudad({ camion, mapa, nodoFabrica, nombre }: { camion: CamionApi; mapa: Mapa; nodoFabrica: number; nombre: string }) {
   const { x, z, giro } = ubicacionCamion(camion, mapa, nodoFabrica)
   const color = colorCompania(camion.idCompania)
+  const [xEnsambladora, zEnsambladora] = posicionNodo(mapa.nodoEnsambladora, mapa.lado)
+  const [xFabrica, zFabrica] = posicionFabrica(nodoFabrica, mapa.lado)
+  const cercaDeUnEdificio =
+    Math.hypot(x - xEnsambladora, z - zEnsambladora) < DISTANCIA_SIN_ETIQUETA ||
+    Math.hypot(x - xFabrica, z - zFabrica) < DISTANCIA_SIN_ETIQUETA
+  const alturaEtiqueta = 1.2 + (camion.idCompania % 3) * ESCALON_ETIQUETA
   // La ruta parte del nodo donde se calculó; el primer tramo empieza donde está el camión ahora.
   const puntos: [number, number, number][] = [[x, 0.15, z]]
   for (const nodo of camion.ruta.slice(1)) {
@@ -82,8 +96,8 @@ function CamionCiudad({ camion, mapa, nodoFabrica, nombre }: { camion: CamionApi
         <Line points={puntos} color={color} lineWidth={4} dashed dashSize={0.4} gapSize={0.25} />
       )}
       <Camion destino={[x, 0, z]} origen={[x, 0, z]} color={color} rotacion={giro} escala={0.55} />
-      {camion.estado !== 'EN_FABRICA' && (
-        <Etiqueta posicion={[x, 1.2, z]} className="etiqueta etiqueta-caja">
+      {camion.estado !== 'EN_FABRICA' && !cercaDeUnEdificio && (
+        <Etiqueta posicion={[x, alturaEtiqueta, z]} className="etiqueta etiqueta-caja">
           {nombre} · {camion.carga.length > 0 ? `${camion.carga.length} piezas` : 'vacío'}
         </Etiqueta>
       )}
