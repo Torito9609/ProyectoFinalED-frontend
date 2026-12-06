@@ -10,6 +10,7 @@ import type {
   EstadoPlanta,
   EstadoSimulacion,
   Catalogo,
+  Ensambladora,
   Historial,
   Material,
   Mapa,
@@ -22,6 +23,7 @@ import type {
   TipoMaquina,
   TipoMaquinaCatalogo,
   TipoPieza,
+  TipoProducto,
 } from './tipos'
 
 /** URL base del backend; se puede cambiar con la variable `VITE_API_URL`. */
@@ -223,4 +225,18 @@ export function comprarMaterial(idCompania: number, material: Material, cantidad
 /** Cambia el umbral de envío del camión (0 a 10; con 0 no sale). No se deshace. */
 export function cambiarUmbralCamion(idCompania: number, umbral: number): Promise<EstadoPlanta> {
   return pedir('PUT', `/api/companias/${idCompania}/camion/umbral`, { umbral })
+}
+
+// ---------------------------------------------------------------------------------------------
+// Ensambladora (Entrega 3)
+// ---------------------------------------------------------------------------------------------
+
+/** La línea de cada compañía: piezas recibidas, producto en curso y lo vendido. */
+export function obtenerEnsambladora(): Promise<Ensambladora> {
+  return pedir('GET', '/api/ensambladora')
+}
+
+/** Cambia el producto que arma la línea de una compañía (`null` es ninguno). No se deshace. */
+export function cambiarProducto(idCompania: number, producto: TipoProducto | null): Promise<Ensambladora> {
+  return pedir('PUT', `/api/companias/${idCompania}/ensamble/producto`, { producto })
 }

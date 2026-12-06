@@ -349,7 +349,7 @@ export interface Catalogo {
   materiales: { codigo: Material; descripcion: string; precio: number }[]
   piezas: { codigo: TipoPieza; descripcion: string; materiales: Partial<Record<Material, number>>; ruta: Etapa[] }[]
   productos: {
-    codigo: string
+    codigo: TipoProducto
     descripcion: string
     piezas: Partial<Record<TipoPieza, number>>
     ticks: number
@@ -378,6 +378,29 @@ export interface Camion {
   destino: number
   ruta: number[]
   piezasEntregadas: number
+}
+
+/** Productos que arma la ensambladora (Entrega 3). */
+export type TipoProducto = 'TORNILLOS_AL_DETAL' | 'VENTILADOR' | 'MOTOR'
+
+/** La línea de una compañía en la ensambladora: una sola estación, un producto a la vez. */
+export interface LineaEnsamble {
+  idCompania: number
+  nombre: string
+  /** Piezas recibidas de los camiones (`EnumMap` en el backend). */
+  inventario: Record<TipoPieza, number>
+  productoSeleccionado: TipoProducto | null
+  /** Lo que está armando, o `null` si la estación está libre. */
+  enCurso: TipoProducto | null
+  ticksRestantes: number
+  vendidos: Record<TipoProducto, number>
+}
+
+/** Respuesta de `GET /api/ensambladora` (sección 4g de docs/API.md del backend). */
+export interface Ensambladora {
+  nodo: number
+  /** Una por compañía, en el orden de sus ids. */
+  lineas: LineaEnsamble[]
 }
 
 /** Una calle: arista del grafo entre `nodoA` y `nodoB`. Tiene evento si `extraEvento > 0`. */

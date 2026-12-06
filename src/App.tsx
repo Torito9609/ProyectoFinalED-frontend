@@ -14,6 +14,7 @@ import { PanelJuego } from './hud/PanelJuego'
 import { PanelMaquina } from './hud/PanelMaquina'
 import { ResumenPartida } from './hud/ResumenPartida'
 import { SelectorPieza } from './hud/SelectorPieza'
+import { VistaEnsambladora } from './hud/VistaEnsambladora'
 import './hud/hud.css'
 
 /** Raíz de la aplicación: la escena 3D de la compañía seleccionada de fondo y el HUD encima. */
@@ -84,6 +85,7 @@ function App() {
         />
       )}
       {vista === 'MAPA' && <VistaMapa />}
+      {vista === 'ENSAMBLADORA' && <VistaEnsambladora avisar={estado.avisar} />}
       {vista === 'SUPERUSUARIO' && (
         <Dashboard abrirCompania={abrirCompania} companiaCreada={estado.recargarCompanias} avisar={estado.avisar} />
       )}

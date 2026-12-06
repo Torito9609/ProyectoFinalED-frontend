@@ -151,7 +151,7 @@ function FabricaModelo({ nodo, lado, nombre }: { nodo: number; lado: number; nom
  * Los edificios grises de las manzanas son decoración: el backend no los manda. Cámara isométrica fija,
  * como el diorama de la compañía.
  */
-export function Ciudad({ mapa }: { mapa: Mapa }) {
+export function Ciudad({ mapa, vendidos }: { mapa: Mapa; vendidos: number }) {
   const { lado } = mapa
   const capaEtiquetas = useRef<HTMLDivElement>(null)
   const tamano = (lado - 1) * SEPARACION + 2 * RETIRO_FABRICA + 4
@@ -211,7 +211,7 @@ export function Ciudad({ mapa }: { mapa: Mapa }) {
               <meshStandardMaterial color={COLOR_ENSAMBLADORA} />
             </mesh>
             <Etiqueta posicion={[xEnsambladora, 2.4, zEnsambladora]} className="etiqueta etiqueta-caja">
-              Ensambladora
+              Ensambladora · {vendidos} vendidos
             </Etiqueta>
             {mapa.fabricas.map((fabrica) => (
               <FabricaModelo key={fabrica.idCompania} nodo={fabrica.nodo} lado={lado} nombre={fabrica.nombre} />

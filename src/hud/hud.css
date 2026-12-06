@@ -866,3 +866,32 @@
   overflow-y: auto;
   font: 12px/1.5 var(--mono);
 }
+
+/* Entrega 3: tarjetas de la ensambladora */
+.seccion-tarjeta {
+  margin: 10px 0 4px;
+  font-weight: bold;
+  border-top: 1px solid var(--borde);
+  padding-top: 6px;
+}
+
+.barra-avance {
+  height: 8px;
+  margin-top: 4px;
+  border-radius: 4px;
+  background: #2c3644;
+  overflow: hidden;
+}
+
+.barra-avance span {
+  display: block;
+  height: 100%;
+  background: var(--acento, #3b8eea);
+  transition: width 0.4s;
+}
+
+.fichas-piezas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}

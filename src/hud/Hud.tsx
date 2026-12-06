@@ -23,8 +23,8 @@ interface PropsHud {
   debajo?: ReactNode
 }
 
-/** Las vistas: el diorama de una compañía, el dashboard del superusuario o el mapa de la ciudad. */
-export type Vista = 'COMPANIA' | 'SUPERUSUARIO' | 'MAPA'
+/** Las vistas: el diorama de una compañía, el dashboard del superusuario, el mapa de la ciudad o la ensambladora. */
+export type Vista = 'COMPANIA' | 'SUPERUSUARIO' | 'MAPA' | 'ENSAMBLADORA'
 
 const MODOS: Modo[] = ['AUTOMATICO', 'MANUAL']
 
@@ -51,6 +51,12 @@ export function Hud(props: PropsHud) {
           </button>
           <button className={props.vista === 'MAPA' ? 'activa' : ''} onClick={() => props.cambiarVista('MAPA')}>
             Mapa
+          </button>
+          <button
+            className={props.vista === 'ENSAMBLADORA' ? 'activa' : ''}
+            onClick={() => props.cambiarVista('ENSAMBLADORA')}
+          >
+            Ensambladora
           </button>
         </div>
         {planta ? (
