@@ -20,8 +20,8 @@ interface PropsHud {
   cambiarVista: (vista: Vista) => void
 }
 
-/** Las dos vistas: el diorama de una compañía o el dashboard del superusuario. */
-export type Vista = 'COMPANIA' | 'SUPERUSUARIO'
+/** Las vistas: el diorama de una compañía, el dashboard del superusuario o el mapa de la ciudad. */
+export type Vista = 'COMPANIA' | 'SUPERUSUARIO' | 'MAPA'
 
 const MODOS: Modo[] = ['AUTOMATICO', 'MANUAL']
 
@@ -45,6 +45,9 @@ export function Hud(props: PropsHud) {
             onClick={() => props.cambiarVista('SUPERUSUARIO')}
           >
             Superusuario
+          </button>
+          <button className={props.vista === 'MAPA' ? 'activa' : ''} onClick={() => props.cambiarVista('MAPA')}>
+            Mapa
           </button>
         </div>
         {planta ? (

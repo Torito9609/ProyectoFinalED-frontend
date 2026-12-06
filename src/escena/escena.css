@@ -56,3 +56,10 @@
   background: #ffffff;
   font-weight: bold;
 }
+
+/* Costo de una calle con evento de tráfico, sobre la calle. */
+.etiqueta-evento {
+  color: #11161d;
+  background: #ffffff;
+  font-weight: bold;
+}

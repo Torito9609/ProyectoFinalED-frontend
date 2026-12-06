@@ -304,6 +304,39 @@ export interface Historial {
   costoPorTick: number[]
 }
 
+// ---------------------------------------------------------------------------------------------
+// Entrega 3: mapa de la ciudad (sección 4e de docs/API.md del backend)
+// ---------------------------------------------------------------------------------------------
+
+/** Una calle: arista del grafo entre `nodoA` y `nodoB`. Tiene evento si `extraEvento > 0`. */
+export interface Calle {
+  id: number
+  nodoA: number
+  nodoB: number
+  /** Ticks que tarda un camión en recorrerla ahora: 2, o 2 + `extraEvento` con evento. */
+  costo: number
+  extraEvento: number
+  ticksEvento: number
+}
+
+/** Dónde está la fábrica de una compañía. */
+export interface FabricaMapa {
+  idCompania: number
+  nombre: string
+  nodo: number
+}
+
+/**
+ * Respuesta de `GET /api/mapa`. Los nodos no se listan: son `0..lado²-1`, y el nodo de la fila `f` y
+ * la columna `c` es `f * lado + c`.
+ */
+export interface Mapa {
+  lado: number
+  nodoEnsambladora: number
+  calles: Calle[]
+  fabricas: FabricaMapa[]
+}
+
 /** Cuerpo de todas las respuestas de error (400, 404, 409). */
 export interface ErrorApi {
   estado: number

@@ -10,6 +10,7 @@ import type {
   EstadoPlanta,
   EstadoSimulacion,
   Historial,
+  Mapa,
   Magnitud,
   Modo,
   Ranking,
@@ -191,4 +192,13 @@ export function asignarSiguienteOverhaul(): Promise<EstadoOverhauls> {
 /** Total, pico y serie por tick de fallos y de costo en una ventana; global si no se da compañía. */
 export function obtenerHistorial(desde?: number, hasta?: number, idCompania?: number): Promise<Historial> {
   return pedir('GET', '/api/historial' + consulta({ desde, hasta, compania: idCompania }))
+}
+
+// ---------------------------------------------------------------------------------------------
+// Mapa de la ciudad (Entrega 3)
+// ---------------------------------------------------------------------------------------------
+
+/** El grafo de calles con su costo actual, los eventos de tráfico, la ensambladora y las fábricas. */
+export function obtenerMapa(): Promise<Mapa> {
+  return pedir('GET', '/api/mapa')
 }

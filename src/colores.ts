@@ -78,3 +78,20 @@ export const COLOR_RECOMENDACION: Record<Recomendacion, string> = {
   OVERHAUL: '#f5a524',
   REEMPLAZO: '#e5484d',
 }
+
+/** Color de una calle sin evento de tráfico. */
+export const COLOR_CALLE = '#4a5568'
+
+/**
+ * Color de una calle con evento, según cuánto suma a su costo (1 a 10): de amarillo a rojo, con los
+ * colores de P3, P2 y P1, para que "más caro" se lea igual que "más urgente".
+ */
+export function colorEvento(extra: number): string {
+  if (extra >= 7) return COLOR_PRIORIDAD.P1
+  if (extra >= 4) return COLOR_PRIORIDAD.P2
+  return COLOR_PRIORIDAD.P3
+}
+
+/** Color de los edificios del mapa: las fábricas y la ensambladora. */
+export const COLOR_FABRICA = '#3b8eea'
+export const COLOR_ENSAMBLADORA = '#a371f7'

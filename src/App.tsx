@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Escena } from './escena/Escena'
+import { VistaMapa } from './escena/VistaMapa'
 import { usePlanta } from './estado/usePlanta'
 import { Bitacora } from './hud/Bitacora'
 import { Dashboard } from './hud/Dashboard'
@@ -55,6 +56,7 @@ function App() {
           sensorVista={sensorVista}
         />
       )}
+      {vista === 'MAPA' && <VistaMapa />}
       {vista === 'SUPERUSUARIO' && (
         <Dashboard abrirCompania={abrirCompania} companiaCreada={estado.recargarCompanias} avisar={estado.avisar} />
       )}
