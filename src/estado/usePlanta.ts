@@ -204,6 +204,7 @@ export function usePlanta(idCompania: number) {
     cambiarPieza: (tipo: TipoPieza | null) => accionPlanta(() => api.cambiarPieza(idCompania, tipo)),
     comprarMaterial: (material: Material, cantidad: number) =>
       accionPlanta(() => api.comprarMaterial(idCompania, material, cantidad)),
+    cambiarUmbralCamion: (umbral: number) => accionPlanta(() => api.cambiarUmbralCamion(idCompania, umbral)),
     deshacer: () => accionPlanta(() => api.deshacer(idCompania)),
     cambiarModo: (modo: Modo) => ejecutar(() => api.cambiarModo(modo)),
     clasificarSiguiente: () => accionPlanta(() => api.clasificarSiguiente(idCompania)),

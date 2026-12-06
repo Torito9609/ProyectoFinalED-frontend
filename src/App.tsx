@@ -80,6 +80,7 @@ function App() {
           nombrePieza={nombrePieza}
           seleccionarMaterial={abrirPanelExtra}
           abrirBodega={() => abrirPanelExtra('BODEGA')}
+          camion={planta?.camion ?? null}
         />
       )}
       {vista === 'MAPA' && <VistaMapa />}
@@ -132,7 +133,15 @@ function App() {
         />
       )}
       {vista === 'COMPANIA' && planta && catalogo && panelExtra === 'BODEGA' && (
-        <PanelBodega catalogo={catalogo} bodega={planta.bodega} cerrar={() => setPanelExtra(null)} />
+        <PanelBodega
+          key={planta.idCompania}
+          catalogo={catalogo}
+          bodega={planta.bodega}
+          camion={planta.camion}
+          bloqueada={planta.enQuiebra}
+          cambiarUmbral={estado.cambiarUmbralCamion}
+          cerrar={() => setPanelExtra(null)}
+        />
       )}
       {vista === 'COMPANIA' && planta && catalogo && panelExtra !== null && panelExtra !== 'BODEGA' && (
         <PanelAlmacen

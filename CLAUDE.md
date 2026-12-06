@@ -47,6 +47,7 @@ Que las estructuras de datos queden muy claras (por qué, cómo se usan, cómo e
 | Ruta de cada pieza (cola FIFO de etapas) | Un cubo del color de la pieza sobre su máquina, con los ticks que le quedan; se desliza a la máquina siguiente |
 | Bodega (cola FIFO con tope) | Un cuadro con una casilla por lugar; las piezas se acomodan en orden de llegada desde la salida |
 | Grafo del mapa (Entrega 3) | Pestaña **Mapa**: la ciudad en cuadrícula; cada intersección es un nodo y cada calle una arista, de amarillo a rojo si tiene evento, con su costo encima |
+| Dijkstra del camión (Entrega 3) | Cada camión, del color de su compañía, avanza por las calles con su ruta punteada hasta el destino; la ruta cambia cuando llega a una intersección y otro camino quedó más barato |
 
 ## Convenciones
 - Identificadores en español, sin tildes ni ñ (`usePlanta`, `MaquinaModelo`, `tamano`). Comentarios en
@@ -84,6 +85,7 @@ control con bitácora, escena isométrica con las máquinas, y rutas por compañ
 |---|---|---|---|
 | F11 | `feat: pestaña del mapa de la ciudad` | 1 | `GET /api/mapa`: calles con evento, ensambladora, fábricas y el panel de eventos |
 | F12 | `feat: piezas, almacenes y bodega` | 2 | Selector de pieza, almacenes con compra, piezas sobre las máquinas y bodega; se quita el control de carga |
+| F13 | `feat: camiones con su ruta de Dijkstra` | 3 | Camiones moviéndose en el mapa con su ruta, panel de camiones, camión estacionado junto a la bodega y umbral de envío |
 
 **Pendiente (opcional, proponer antes de empezar):**
 - Modelos 3D por tipo de máquina hechos en código (hoy todas son la misma caja con baliza).

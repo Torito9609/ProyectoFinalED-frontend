@@ -1,12 +1,14 @@
 import { Canvas } from '@react-three/fiber'
 import { useRef } from 'react'
-import type { ColaPrioridad, EventoFallo, Maquina, Material, PiezaEnProceso, Tecnico, TipoFallo, TipoPieza } from '../api/tipos'
+import type { Camion as CamionApi, ColaPrioridad, EventoFallo, Maquina, Material, PiezaEnProceso, Tecnico, TipoFallo, TipoPieza } from '../api/tipos'
+import { NOMBRE_ESTADO_CAMION, colorCompania } from '../colores'
 import { Almacenes } from './Almacenes'
 import { AnilloLecturas } from './AnilloLecturas'
 import { BandaEventos } from './BandaEventos'
 import { Bodega } from './Bodega'
 import { Camion } from './Camion'
 import { CapaEtiquetas } from './capaEtiquetas'
+import { Etiqueta } from './Etiqueta'
 import { MaquinaModelo } from './MaquinaModelo'
 import { PiezaModelo } from './PiezaModelo'
 import { PilaDeshacer } from './PilaDeshacer'
@@ -59,6 +61,8 @@ interface PropsEscena {
   nombrePieza: (tipo: TipoPieza) => string
   seleccionarMaterial: (material: Material) => void
   abrirBodega: () => void
+  /** El camión de la fábrica: se dibuja junto a la bodega mientras está estacionado. */
+  camion: CamionApi | null
 }
 
 /**
@@ -169,6 +173,18 @@ export function Escena(props: PropsEscena) {
               />
             )}
             <Bodega bodega={bodega} tope={props.topeBodega} posicion={[1.2, 0, mitadZ + 2.6]} abrir={props.abrirBodega} />
+            {props.camion?.estado === 'EN_FABRICA' && (
+              <Camion
+                destino={[4.2, 0, mitadZ + 2.6]}
+                origen={[4.2, 0, piso.zMax + 3]}
+                color={colorCompania(props.camion.idCompania)}
+              />
+            )}
+            {props.camion && props.camion.estado !== 'EN_FABRICA' && (
+              <Etiqueta posicion={[4.2, 0.4, mitadZ + 2.6]}>
+                Camión: {NOMBRE_ESTADO_CAMION[props.camion.estado].toLowerCase()} · ver Mapa
+              </Etiqueta>
+            )}
             {piezasEnProceso.map((pieza) => (
               <PiezaModelo
                 key={pieza.id}

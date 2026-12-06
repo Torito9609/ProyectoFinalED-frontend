@@ -1,7 +1,9 @@
+import { Line } from '@react-three/drei'
 import { Canvas } from '@react-three/fiber'
 import { useRef } from 'react'
-import type { Calle, Mapa } from '../api/tipos'
-import { COLOR_CALLE, COLOR_ENSAMBLADORA, COLOR_FABRICA, colorEvento } from '../colores'
+import type { Calle, Camion as CamionApi, Mapa } from '../api/tipos'
+import { COLOR_CALLE, COLOR_ENSAMBLADORA, COLOR_FABRICA, colorCompania, colorEvento } from '../colores'
+import { Camion } from './Camion'
 import { CapaEtiquetas } from './capaEtiquetas'
 import { Etiqueta } from './Etiqueta'
 import './escena.css'
@@ -33,6 +35,62 @@ function haciaAfuera(nodo: number, lado: number): [number, number] {
   return [dx, dz]
 }
 
+/** Dónde queda la fábrica de un nodo del borde: retirada hacia afuera de su intersección. */
+function posicionFabrica(nodo: number, lado: number): [number, number] {
+  const [x, z] = posicionNodo(nodo, lado)
+  const [dx, dz] = haciaAfuera(nodo, lado)
+  return [x + dx * RETIRO_FABRICA, z + dz * RETIRO_FABRICA]
+}
+
+/**
+ * Dónde dibujar un camión y hacia dónde mira. En la fábrica, en su entrada. En una calle, en medio de sus
+ * dos nodos según lo recorrido: `1 − ticksRestantes / costo` (acotado, porque un evento posterior puede
+ * cambiar el costo). En una intersección, sobre ella.
+ */
+function ubicacionCamion(camion: CamionApi, mapa: Mapa, nodoFabrica: number): { x: number; z: number; giro: number } {
+  const { lado } = mapa
+  if (camion.estado === 'EN_FABRICA' || camion.nodoActual < 0) {
+    const [x, z] = posicionNodo(nodoFabrica, lado)
+    const [fx, fz] = posicionFabrica(nodoFabrica, lado)
+    return { x: (x + fx) / 2, z: (z + fz) / 2, giro: Math.atan2(x - fx, z - fz) }
+  }
+  const [xa, za] = posicionNodo(camion.nodoActual, lado)
+  if (camion.calleActual < 0) return { x: xa, z: za, giro: 0 }
+  const [xb, zb] = posicionNodo(camion.nodoSiguiente, lado)
+  const costo = mapa.calles[camion.calleActual]?.costo ?? 1
+  const recorrido = Math.min(1, Math.max(0, 1 - camion.ticksRestantes / costo))
+  return { x: xa + (xb - xa) * recorrido, z: za + (zb - za) * recorrido, giro: Math.atan2(xb - xa, zb - za) }
+}
+
+/**
+ * El camión de una compañía en la ciudad, del color de su compañía, con la ruta que calculó Dijkstra
+ * dibujada como una línea desde donde está hasta su destino. La ruta cambia cuando el camión llega a una
+ * intersección y un evento volvió más barato otro camino.
+ */
+function CamionCiudad({ camion, mapa, nodoFabrica, nombre }: { camion: CamionApi; mapa: Mapa; nodoFabrica: number; nombre: string }) {
+  const { x, z, giro } = ubicacionCamion(camion, mapa, nodoFabrica)
+  const color = colorCompania(camion.idCompania)
+  // La ruta parte del nodo donde se calculó; el primer tramo empieza donde está el camión ahora.
+  const puntos: [number, number, number][] = [[x, 0.15, z]]
+  for (const nodo of camion.ruta.slice(1)) {
+    const [px, pz] = posicionNodo(nodo, mapa.lado)
+    puntos.push([px, 0.15, pz])
+  }
+  return (
+    <>
+      {camion.estado !== 'EN_FABRICA' && puntos.length > 1 && (
+        <Line points={puntos} color={color} lineWidth={4} dashed dashSize={0.4} gapSize={0.25} />
+      )}
+      <Camion destino={[x, 0, z]} origen={[x, 0, z]} color={color} rotacion={giro} escala={0.55} />
+      {camion.estado !== 'EN_FABRICA' && (
+        <Etiqueta posicion={[x, 1.2, z]} className="etiqueta etiqueta-caja">
+          {nombre} · {camion.carga.length > 0 ? `${camion.carga.length} piezas` : 'vacío'}
+        </Etiqueta>
+      )}
+    </>
+  )
+}
+
 /** Una calle: una losa entre sus dos nodos, gris o del color de su evento de tráfico. */
 function CalleModelo({ calle, lado }: { calle: Calle; lado: number }) {
   const [xa, za] = posicionNodo(calle.nodoA, lado)
@@ -59,9 +117,7 @@ function CalleModelo({ calle, lado }: { calle: Calle; lado: number }) {
 /** Una fábrica: nave con chimenea, retirada hacia afuera de su intersección y unida a ella por una entrada. */
 function FabricaModelo({ nodo, lado, nombre }: { nodo: number; lado: number; nombre: string }) {
   const [x, z] = posicionNodo(nodo, lado)
-  const [dx, dz] = haciaAfuera(nodo, lado)
-  const fx = x + dx * RETIRO_FABRICA
-  const fz = z + dz * RETIRO_FABRICA
+  const [fx, fz] = posicionFabrica(nodo, lado)
   return (
     <>
       {/* Entrada: de la intersección a la fábrica */}
@@ -89,6 +145,8 @@ function FabricaModelo({ nodo, lado, nombre }: { nodo: number; lado: number; nom
  * cada calle una arista; las calles con evento de tráfico se pintan de amarillo a rojo según cuánto suman,
  * con su costo encima. La ensambladora está en el nodo central y las fábricas en el borde, cada una con
  * su nombre.
+ *
+ * Cada camión se mueve por las calles con la ruta de Dijkstra dibujada hasta su destino (ver `CamionCiudad`).
  *
  * Los edificios grises de las manzanas son decoración: el backend no los manda. Cámara isométrica fija,
  * como el diorama de la compañía.
@@ -158,6 +216,18 @@ export function Ciudad({ mapa }: { mapa: Mapa }) {
             {mapa.fabricas.map((fabrica) => (
               <FabricaModelo key={fabrica.idCompania} nodo={fabrica.nodo} lado={lado} nombre={fabrica.nombre} />
             ))}
+            {mapa.camiones.map((camion) => {
+              const fabrica = mapa.fabricas[camion.idCompania]
+              return (
+                <CamionCiudad
+                  key={camion.idCompania}
+                  camion={camion}
+                  mapa={mapa}
+                  nodoFabrica={fabrica.nodo}
+                  nombre={fabrica.nombre}
+                />
+              )
+            })}
           </group>
         </Canvas>
       </CapaEtiquetas.Provider>

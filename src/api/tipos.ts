@@ -204,6 +204,7 @@ export interface EstadoPlanta {
   piezasEnProceso: PiezaEnProceso[]
   /** Cola FIFO con tope: la primera es la más antigua, la que se lleva primero el camión. */
   bodega: TipoPieza[]
+  camion: Camion
 }
 
 /** Totales de una compañía: un elemento de `GET /api/companias` y de `ResumenPartida`. */
@@ -358,6 +359,27 @@ export interface Catalogo {
   topeBodega: number
 }
 
+/** Dónde está el camión de una fábrica. */
+export type EstadoCamion = 'EN_FABRICA' | 'DE_IDA' | 'DE_REGRESO'
+
+/**
+ * El camión de una fábrica (Entrega 3). Si `calleActual >= 0`, va de `nodoActual` a `nodoSiguiente` y le
+ * faltan `ticksRestantes`. `ruta` es el último camino que calculó Dijkstra, de `nodoActual` a `destino`.
+ */
+export interface Camion {
+  idCompania: number
+  estado: EstadoCamion
+  umbral: number
+  carga: TipoPieza[]
+  nodoActual: number
+  nodoSiguiente: number
+  calleActual: number
+  ticksRestantes: number
+  destino: number
+  ruta: number[]
+  piezasEntregadas: number
+}
+
 /** Una calle: arista del grafo entre `nodoA` y `nodoB`. Tiene evento si `extraEvento > 0`. */
 export interface Calle {
   id: number
@@ -385,6 +407,8 @@ export interface Mapa {
   nodoEnsambladora: number
   calles: Calle[]
   fabricas: FabricaMapa[]
+  /** Uno por compañía, en el orden de sus ids. */
+  camiones: Camion[]
 }
 
 /** Cuerpo de todas las respuestas de error (400, 404, 409). */

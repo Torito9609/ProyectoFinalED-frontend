@@ -1,4 +1,4 @@
-import type { EstadoMaquina, Material, Modo, Prioridad, Recomendacion, Sensor, TipoFallo, TipoPieza } from './api/tipos'
+import type { EstadoCamion, EstadoMaquina, Material, Modo, Prioridad, Recomendacion, Sensor, TipoFallo, TipoPieza } from './api/tipos'
 
 /**
  * Paleta única del frontend. Ningún componente escribe un color de estado o de prioridad a mano:
@@ -117,4 +117,18 @@ export const COLOR_PIEZA: Record<TipoPieza, string> = {
   CARCASA: '#56b6c2',
   PLACA: '#c678dd',
   ROTOR: '#e5c07b',
+}
+
+/** Color de cada compañía, por id: su camión y su ruta en el mapa. Se repiten si hay más compañías. */
+const COLORES_COMPANIA = ['#e5484d', '#3ccf6e', '#f5a524', '#3b8eea', '#a371f7', '#56b6c2', '#e5c07b', '#c678dd']
+
+export function colorCompania(idCompania: number): string {
+  return COLORES_COMPANIA[idCompania % COLORES_COMPANIA.length]
+}
+
+/** Texto de cada estado del camión. */
+export const NOMBRE_ESTADO_CAMION: Record<EstadoCamion, string> = {
+  EN_FABRICA: 'En la fábrica',
+  DE_IDA: 'De ida',
+  DE_REGRESO: 'De regreso',
 }

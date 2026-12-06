@@ -219,3 +219,8 @@ export function cambiarPieza(idCompania: number, tipo: TipoPieza | null): Promis
 export function comprarMaterial(idCompania: number, material: Material, cantidad: number): Promise<EstadoPlanta> {
   return pedir('POST', `/api/companias/${idCompania}/materiales`, { material, cantidad })
 }
+
+/** Cambia el umbral de envío del camión (0 a 10; con 0 no sale). No se deshace. */
+export function cambiarUmbralCamion(idCompania: number, umbral: number): Promise<EstadoPlanta> {
+  return pedir('PUT', `/api/companias/${idCompania}/camion/umbral`, { umbral })
+}
