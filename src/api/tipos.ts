@@ -49,6 +49,10 @@ export interface EstadoSimulacion {
   duracionPartida: number
   /** Al terminar, el reloj se pausa y solo `reiniciar` empieza otra partida. */
   partidaTerminada: boolean
+  /** Lo que cuesta crear la próxima fábrica (Entrega 3): se duplica con cada una. */
+  costoNuevaFabrica: number
+  /** Si el costo todavía no alcanza al presupuesto inicial; si no, crear responde 409. */
+  puedeCrearFabrica: boolean
 }
 
 /** Respuesta de `GET /api/partida/resumen`; con `terminada` en `true` es el resultado final. */

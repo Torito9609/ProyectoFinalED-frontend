@@ -87,7 +87,12 @@ function App() {
       {vista === 'MAPA' && <VistaMapa />}
       {vista === 'ENSAMBLADORA' && <VistaEnsambladora avisar={estado.avisar} />}
       {vista === 'SUPERUSUARIO' && (
-        <Dashboard abrirCompania={abrirCompania} companiaCreada={estado.recargarCompanias} avisar={estado.avisar} />
+        <Dashboard
+          abrirCompania={abrirCompania}
+          companiaCreada={estado.recargarCompanias}
+          avisar={estado.avisar}
+          simulacion={estado.simulacion}
+        />
       )}
       <Hud
         planta={planta}

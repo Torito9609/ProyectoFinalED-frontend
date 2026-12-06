@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import * as api from '../api/cliente'
-import type { TipoMaquina } from '../api/tipos'
+import type { EstadoSimulacion, TipoMaquina } from '../api/tipos'
 import { useSuperusuario } from '../estado/useSuperusuario'
 import type { FiltroRanking } from '../estado/useSuperusuario'
 import { FormulariosCreacion } from './FormulariosCreacion'
@@ -16,6 +16,8 @@ interface PropsDashboard {
   companiaCreada: () => void
   /** Muestra el mensaje de una acción rechazada (por ejemplo un 409). */
   avisar: (mensaje: string) => void
+  /** Trae el costo de la próxima fábrica. */
+  simulacion: EstadoSimulacion | null
 }
 
 /**
@@ -24,7 +26,7 @@ interface PropsDashboard {
  * formularios para crear compañías y máquinas, y la gráfica del historial por ventana de ticks. Es HTML, sin
  * escena 3D.
  */
-export function Dashboard({ abrirCompania, companiaCreada, avisar }: PropsDashboard) {
+export function Dashboard({ abrirCompania, companiaCreada, avisar, simulacion }: PropsDashboard) {
   const [filtro, setFiltro] = useState<FiltroRanking>({ idCompania: null, soloCandidatas: false })
   const { companias, ranking, overhauls, catalogo, refrescar } = useSuperusuario(filtro)
 
@@ -76,6 +78,8 @@ export function Dashboard({ abrirCompania, companiaCreada, avisar }: PropsDashbo
             catalogo={catalogo}
             ranking={ranking}
             crearCompania={crearCompania}
+            costoNuevaFabrica={simulacion?.costoNuevaFabrica ?? null}
+            puedeCrearFabrica={simulacion?.puedeCrearFabrica ?? true}
             crearMaquina={crearMaquina}
           />
         </div>

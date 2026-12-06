@@ -88,6 +88,7 @@ control con bitácora, escena isométrica con las máquinas, y rutas por compañ
 | F12 | `feat: piezas, almacenes y bodega` | 2 | Selector de pieza, almacenes con compra, piezas sobre las máquinas y bodega; se quita el control de carga |
 | F13 | `feat: camiones con su ruta de Dijkstra` | 3 | Camiones moviéndose en el mapa con su ruta, panel de camiones, camión estacionado junto a la bodega y umbral de envío |
 | F14 | `feat: pestaña de la ensambladora` | 4 | Una tarjeta por línea con el selector de producto, la estación y lo vendido; los vendidos en la etiqueta del mapa |
+| F15 | `feat: costo de la fábrica nueva` | 5 | El formulario de crear compañía muestra el costo, que se duplica, y se deshabilita cuando ya no alcanza |
 
 **Pendiente (opcional, proponer antes de empezar):**
 - Modelos 3D por tipo de máquina hechos en código (hoy todas son la misma caja con baliza).
