@@ -9,7 +9,11 @@ import type {
   EstadoOverhauls,
   EstadoPlanta,
   EstadoSimulacion,
+  Catalogo,
+  Ensambladora,
   Historial,
+  Material,
+  Mapa,
   Magnitud,
   Modo,
   Ranking,
@@ -18,6 +22,8 @@ import type {
   TipoFallo,
   TipoMaquina,
   TipoMaquinaCatalogo,
+  TipoPieza,
+  TipoProducto,
 } from './tipos'
 
 /** URL base del backend; se puede cambiar con la variable `VITE_API_URL`. */
@@ -139,11 +145,6 @@ export function pararOArrancar(idCompania: number, indiceMaquina: number): Promi
   return pedir('POST', `/api/companias/${idCompania}/maquinas/${indiceMaquina}/parar-o-arrancar`)
 }
 
-/** Cambia la carga (0 a 100). Se puede deshacer. */
-export function cambiarCarga(idCompania: number, indiceMaquina: number, carga: number): Promise<EstadoPlanta> {
-  return pedir('PUT', `/api/companias/${idCompania}/maquinas/${indiceMaquina}/carga`, { carga })
-}
-
 /** Revierte la cima de la pila de deshacer. */
 export function deshacer(idCompania: number): Promise<EstadoPlanta> {
   return pedir('POST', `/api/companias/${idCompania}/deshacer`)
@@ -191,4 +192,51 @@ export function asignarSiguienteOverhaul(): Promise<EstadoOverhauls> {
 /** Total, pico y serie por tick de fallos y de costo en una ventana; global si no se da compañía. */
 export function obtenerHistorial(desde?: number, hasta?: number, idCompania?: number): Promise<Historial> {
   return pedir('GET', '/api/historial' + consulta({ desde, hasta, compania: idCompania }))
+}
+
+// ---------------------------------------------------------------------------------------------
+// Mapa de la ciudad (Entrega 3)
+// ---------------------------------------------------------------------------------------------
+
+/** El grafo de calles con su costo actual, los eventos de tráfico, la ensambladora y las fábricas. */
+export function obtenerMapa(): Promise<Mapa> {
+  return pedir('GET', '/api/mapa')
+}
+
+// ---------------------------------------------------------------------------------------------
+// Producción: catálogo, pieza y materiales (Entrega 3)
+// ---------------------------------------------------------------------------------------------
+
+/** Materiales, piezas con su ruta y productos. No cambia durante la partida. */
+export function obtenerCatalogo(): Promise<Catalogo> {
+  return pedir('GET', '/api/catalogo')
+}
+
+/** Cambia la pieza que fabrica la compañía (`null` es ninguna). Se puede deshacer. */
+export function cambiarPieza(idCompania: number, tipo: TipoPieza | null): Promise<EstadoPlanta> {
+  return pedir('PUT', `/api/companias/${idCompania}/pieza`, { tipo })
+}
+
+/** Compra material: se cobra de la caja. No se deshace. */
+export function comprarMaterial(idCompania: number, material: Material, cantidad: number): Promise<EstadoPlanta> {
+  return pedir('POST', `/api/companias/${idCompania}/materiales`, { material, cantidad })
+}
+
+/** Cambia el umbral de envío del camión (0 a 10; con 0 no sale). No se deshace. */
+export function cambiarUmbralCamion(idCompania: number, umbral: number): Promise<EstadoPlanta> {
+  return pedir('PUT', `/api/companias/${idCompania}/camion/umbral`, { umbral })
+}
+
+// ---------------------------------------------------------------------------------------------
+// Ensambladora (Entrega 3)
+// ---------------------------------------------------------------------------------------------
+
+/** La línea de cada compañía: piezas recibidas, producto en curso y lo vendido. */
+export function obtenerEnsambladora(): Promise<Ensambladora> {
+  return pedir('GET', '/api/ensambladora')
+}
+
+/** Cambia el producto que arma la línea de una compañía (`null` es ninguno). No se deshace. */
+export function cambiarProducto(idCompania: number, producto: TipoProducto | null): Promise<Ensambladora> {
+  return pedir('PUT', `/api/companias/${idCompania}/ensamble/producto`, { producto })
 }

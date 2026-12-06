@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { Magnitud, Maquina } from '../api/tipos'
+import type { Magnitud, Maquina, PiezaEnProceso } from '../api/tipos'
 import { COLOR_ESTADO, NOMBRE_ESTADO, NOMBRE_TIPO_FALLO, colorLectura } from '../colores'
 import { estaLibre } from '../reglas'
 import { ColaCircularHud } from './ColaCircularHud'
@@ -14,7 +14,9 @@ interface PropsPanelMaquina {
   seleccionarSensor: (indice: number) => void
   inyectarFallo: (indiceSensor: number, magnitud: Magnitud) => void
   pararOArrancar: () => void
-  cambiarCarga: (carga: number) => void
+  /** La pieza que tiene adentro y su nombre, si tiene una. */
+  pieza?: PiezaEnProceso
+  nombrePieza?: string
   aprobarOverhaul: () => void
   reemplazar: () => void
 }
@@ -27,12 +29,13 @@ const MAGNITUDES: Magnitud[] = ['LEVE', 'MODERADA', 'SEVERA']
  * Cada botón se deshabilita en los mismos casos en que el backend respondería 409, para que el usuario
  * vea por qué no puede usarlo; aun así, la regla la aplica el backend, no este panel.
  *
- * Se monta con una `key` por máquina, así el deslizador de carga y el formulario de fallo empiezan de
- * nuevo al cambiar de máquina.
+ * Se monta con una `key` por máquina, así el formulario de fallo empieza de nuevo al cambiar de máquina.
+ *
+ * Desde la Entrega 3 la carga no la cambia el jugador: la pone la etapa de la pieza que tiene adentro, y sin
+ * pieza es 0.
  */
 export function PanelMaquina(props: PropsPanelMaquina) {
   const { maquina, bloqueada } = props
-  const [carga, setCarga] = useState(maquina.carga)
   const [indiceSensor, setIndiceSensor] = useState(0)
   const [magnitud, setMagnitud] = useState<Magnitud>('SEVERA')
 
@@ -46,7 +49,7 @@ export function PanelMaquina(props: PropsPanelMaquina) {
   const puedeParar = maquina.estado === 'OPERANDO' || maquina.estado === 'PARADA_MANUAL'
   const tieneFallo = maquina.tieneAnomalia || maquina.alarmaActiva
   const puedeAprobar = maquina.recomendacion !== 'NINGUNA' && !maquina.overhaulPendiente
-  const puedeReemplazar = maquina.recomendacion === 'REEMPLAZO' && estaLibre(maquina.estado)
+  const puedeReemplazar = maquina.recomendacion === 'REEMPLAZO' && estaLibre(maquina.estado, maquina.ocupada)
 
   return (
     <div className="panel panel-maquina">
@@ -64,6 +67,12 @@ export function PanelMaquina(props: PropsPanelMaquina) {
       </div>
 
       <dl className="datos">
+        <dt>Pieza</dt>
+        <dd>
+          {props.pieza
+            ? `${props.nombrePieza} #${props.pieza.id} · ${props.pieza.ticksRestantes === 0 ? 'espera la máquina siguiente' : `${props.pieza.ticksRestantes} ticks`}`
+            : 'Ninguna'}
+        </dd>
         <dt>Carga</dt>
         <dd>{maquina.carga} %</dd>
         <dt>Preventivo</dt>
@@ -92,7 +101,7 @@ export function PanelMaquina(props: PropsPanelMaquina) {
           {maquina.recomendacion === 'REEMPLAZO' && (
             <button
               disabled={bloqueada || !puedeReemplazar}
-              title={estaLibre(maquina.estado) ? undefined : 'La máquina no está libre'}
+              title={estaLibre(maquina.estado, maquina.ocupada) ? undefined : 'La máquina no está libre'}
               onClick={props.reemplazar}
             >
               Reemplazar
@@ -126,22 +135,6 @@ export function PanelMaquina(props: PropsPanelMaquina) {
         indiceSensor={props.sensorVista}
         seleccionarSensor={props.seleccionarSensor}
       />
-
-      <div className="seccion">Carga</div>
-      <div className="fila">
-        <input
-          type="range"
-          min={0}
-          max={100}
-          step={5}
-          value={carga}
-          onChange={(e) => setCarga(Number(e.target.value))}
-        />
-        <span className="valor">{carga} %</span>
-        <button disabled={bloqueada || carga === maquina.carga} onClick={() => props.cambiarCarga(carga)}>
-          Aplicar
-        </button>
-      </div>
 
       <div className="fila">
         <button disabled={bloqueada || !puedeParar} onClick={props.pararOArrancar}>

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import type { Ranking, ResumenCompania, TipoMaquina, TipoMaquinaCatalogo } from '../api/tipos'
+import { dinero } from '../formato'
 
 interface PropsFormulariosCreacion {
   companias: ResumenCompania[]
@@ -8,6 +9,9 @@ interface PropsFormulariosCreacion {
   /** El ranking global trae las etiquetas de todas las máquinas: sirve para sugerir la siguiente. */
   ranking: Ranking | null
   crearCompania: (nombre: string) => Promise<void>
+  /** Costo de la próxima fábrica y si todavía alcanza (Entrega 3); `null` mientras no llega. */
+  costoNuevaFabrica: number | null
+  puedeCrearFabrica: boolean
   crearMaquina: (idCompania: number, tipo: TipoMaquina, etiqueta: string) => Promise<void>
 }
 
@@ -34,6 +38,9 @@ function sugerirEtiqueta(prefijo: string, idCompania: number, ranking: Ranking |
  * Formularios para crear una compañía y una máquina. El nombre de la compañía debe ser único en la
  * organización, y la etiqueta, única dentro de su compañía: lo garantiza un conjunto (`TreeSet`) en el
  * backend, que responde 409 si se repite. Aquí solo se muestra el mensaje.
+ *
+ * Desde la Entrega 3 cada fábrica nueva cuesta el doble que la anterior y se descuenta de su presupuesto
+ * inicial: el formulario muestra el costo y se deshabilita cuando ya no alcanza.
  */
 export function FormulariosCreacion(props: PropsFormulariosCreacion) {
   const { companias, catalogo, ranking } = props
@@ -77,10 +84,17 @@ export function FormulariosCreacion(props: PropsFormulariosCreacion) {
         <div className="seccion">Crear compañía</div>
         <div className="fila">
           <input value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder="Nombre, p. ej. Planta Oriente" />
-          <button type="submit" disabled={nombre.trim() === ''}>
+          <button type="submit" disabled={nombre.trim() === '' || !props.puedeCrearFabrica}>
             Crear
           </button>
         </div>
+        {props.costoNuevaFabrica !== null && (
+          <div className="suave">
+            {props.puedeCrearFabrica
+              ? `Cuesta ${dinero(props.costoNuevaFabrica)}: se descuenta de su presupuesto inicial, y la siguiente costará el doble`
+              : `Una fábrica más cuesta ${dinero(props.costoNuevaFabrica)}: ya no alcanza el presupuesto`}
+          </div>
+        )}
         {mensajeCompania && <div className="mensaje">{mensajeCompania}</div>}
       </form>
 

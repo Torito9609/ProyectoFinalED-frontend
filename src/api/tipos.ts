@@ -49,6 +49,10 @@ export interface EstadoSimulacion {
   duracionPartida: number
   /** Al terminar, el reloj se pausa y solo `reiniciar` empieza otra partida. */
   partidaTerminada: boolean
+  /** Lo que cuesta crear la próxima fábrica (Entrega 3): se duplica con cada una. */
+  costoNuevaFabrica: number
+  /** Si el costo todavía no alcanza al presupuesto inicial; si no, crear responde 409. */
+  puedeCrearFabrica: boolean
 }
 
 /** Respuesta de `GET /api/partida/resumen`; con `terminada` en `true` es el resultado final. */
@@ -117,6 +121,8 @@ export interface Maquina {
   recomendacion: Recomendacion
   /** Ya tiene una solicitud esperando en el montículo: no se puede aprobar otra. */
   overhaulPendiente: boolean
+  /** Tiene una pieza adentro (Entrega 3). Sin pieza, su carga es 0 y no falla. */
+  ocupada: boolean
   sensores: Sensor[]
   lecturas: ColaCircular
 }
@@ -194,6 +200,15 @@ export interface EstadoPlanta {
   pilaDeshacer: string[]
   /** De la línea más antigua a la más reciente. */
   bitacora: string[]
+  /** Pieza que fabrica (Entrega 3), o `null` si ninguna. */
+  piezaSeleccionada: TipoPieza | null
+  /** Unidades de cada material (`EnumMap` en el backend). */
+  almacen: Record<Material, number>
+  /** Piezas dentro de la fábrica, en orden de entrada. */
+  piezasEnProceso: PiezaEnProceso[]
+  /** Cola FIFO con tope: la primera es la más antigua, la que se lleva primero el camión. */
+  bodega: TipoPieza[]
+  camion: Camion
 }
 
 /** Totales de una compañía: un elemento de `GET /api/companias` y de `ResumenPartida`. */
@@ -302,6 +317,125 @@ export interface Historial {
   picoCosto: number
   fallosPorTick: number[]
   costoPorTick: number[]
+}
+
+// ---------------------------------------------------------------------------------------------
+// Entrega 3: mapa de la ciudad (sección 4e de docs/API.md del backend)
+// ---------------------------------------------------------------------------------------------
+
+/** Materiales que se compran (Entrega 3). */
+export type Material = 'METAL' | 'POLIMERO' | 'ELECTRONICO'
+
+/** Piezas que fabrica una fábrica (Entrega 3). */
+export type TipoPieza = 'TORNILLO' | 'EJE' | 'CARCASA' | 'PLACA' | 'ROTOR'
+
+/**
+ * Una pieza dentro de la fábrica. Sus etapas pendientes son una cola FIFO en el backend.
+ * `ticksRestantes = 0` significa que terminó su etapa y espera la máquina siguiente.
+ */
+export interface PiezaEnProceso {
+  id: number
+  tipo: TipoPieza
+  indiceMaquina: number
+  ticksRestantes: number
+  etapasPendientes: number
+}
+
+/** Una etapa de la ruta de una pieza. */
+export interface Etapa {
+  tipoMaquina: TipoMaquina
+  carga: number
+  ticks: number
+}
+
+/** Respuesta de `GET /api/catalogo` (sección 4f de docs/API.md del backend). */
+export interface Catalogo {
+  materiales: { codigo: Material; descripcion: string; precio: number }[]
+  piezas: { codigo: TipoPieza; descripcion: string; materiales: Partial<Record<Material, number>>; ruta: Etapa[] }[]
+  productos: {
+    codigo: TipoProducto
+    descripcion: string
+    piezas: Partial<Record<TipoPieza, number>>
+    ticks: number
+    precio: number
+  }[]
+  topeMaterial: number
+  topeBodega: number
+}
+
+/** Dónde está el camión de una fábrica. */
+export type EstadoCamion = 'EN_FABRICA' | 'DE_IDA' | 'DE_REGRESO'
+
+/**
+ * El camión de una fábrica (Entrega 3). Si `calleActual >= 0`, va de `nodoActual` a `nodoSiguiente` y le
+ * faltan `ticksRestantes`. `ruta` es el último camino que calculó Dijkstra, de `nodoActual` a `destino`.
+ */
+export interface Camion {
+  idCompania: number
+  estado: EstadoCamion
+  umbral: number
+  carga: TipoPieza[]
+  nodoActual: number
+  nodoSiguiente: number
+  calleActual: number
+  ticksRestantes: number
+  destino: number
+  ruta: number[]
+  piezasEntregadas: number
+}
+
+/** Productos que arma la ensambladora (Entrega 3). */
+export type TipoProducto = 'TORNILLOS_AL_DETAL' | 'VENTILADOR' | 'MOTOR'
+
+/** La línea de una compañía en la ensambladora: una sola estación, un producto a la vez. */
+export interface LineaEnsamble {
+  idCompania: number
+  nombre: string
+  /** Piezas recibidas de los camiones (`EnumMap` en el backend). */
+  inventario: Record<TipoPieza, number>
+  productoSeleccionado: TipoProducto | null
+  /** Lo que está armando, o `null` si la estación está libre. */
+  enCurso: TipoProducto | null
+  ticksRestantes: number
+  vendidos: Record<TipoProducto, number>
+}
+
+/** Respuesta de `GET /api/ensambladora` (sección 4g de docs/API.md del backend). */
+export interface Ensambladora {
+  nodo: number
+  /** Una por compañía, en el orden de sus ids. */
+  lineas: LineaEnsamble[]
+}
+
+/** Una calle: arista del grafo entre `nodoA` y `nodoB`. Tiene evento si `extraEvento > 0`. */
+export interface Calle {
+  id: number
+  nodoA: number
+  nodoB: number
+  /** Ticks que tarda un camión en recorrerla ahora: 2, o 2 + `extraEvento` con evento. */
+  costo: number
+  extraEvento: number
+  ticksEvento: number
+}
+
+/** Dónde está la fábrica de una compañía. */
+export interface FabricaMapa {
+  idCompania: number
+  nombre: string
+  nodo: number
+}
+
+/**
+ * Respuesta de `GET /api/mapa`. Los nodos no se listan: son `0..lado²-1`, y el nodo de la fila `f` y
+ * la columna `c` es `f * lado + c`.
+ */
+export interface Mapa {
+  lado: number
+  nodoEnsambladora: number
+  calles: Calle[]
+  fabricas: FabricaMapa[]
+  /** Uno por compañía, en el orden de sus ids. */
+  camiones: Camion[]
 }
 
 /** Cuerpo de todas las respuestas de error (400, 404, 409). */

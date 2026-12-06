@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import type { EstadoPlanta, EstadoSimulacion, Modo, ResumenCompania } from '../api/tipos'
 import { NOMBRE_MODO } from '../colores'
 
@@ -18,10 +19,12 @@ interface PropsHud {
   verResumen: () => void
   vista: Vista
   cambiarVista: (vista: Vista) => void
+  /** Lo que va debajo de las pestañas en la vista de compañía: el selector de pieza. */
+  debajo?: ReactNode
 }
 
-/** Las dos vistas: el diorama de una compañía o el dashboard del superusuario. */
-export type Vista = 'COMPANIA' | 'SUPERUSUARIO'
+/** Las vistas: el diorama de una compañía, el dashboard del superusuario, el mapa de la ciudad o la ensambladora. */
+export type Vista = 'COMPANIA' | 'SUPERUSUARIO' | 'MAPA' | 'ENSAMBLADORA'
 
 const MODOS: Modo[] = ['AUTOMATICO', 'MANUAL']
 
@@ -45,6 +48,15 @@ export function Hud(props: PropsHud) {
             onClick={() => props.cambiarVista('SUPERUSUARIO')}
           >
             Superusuario
+          </button>
+          <button className={props.vista === 'MAPA' ? 'activa' : ''} onClick={() => props.cambiarVista('MAPA')}>
+            Mapa
+          </button>
+          <button
+            className={props.vista === 'ENSAMBLADORA' ? 'activa' : ''}
+            onClick={() => props.cambiarVista('ENSAMBLADORA')}
+          >
+            Ensambladora
           </button>
         </div>
         {planta ? (
@@ -100,6 +112,7 @@ export function Hud(props: PropsHud) {
           ))}
         </div>
       )}
+      {props.vista === 'COMPANIA' && props.debajo}
       {error && <div className="panel error">{error}</div>}
       {aviso && <div className="panel aviso">{aviso}</div>}
     </div>
