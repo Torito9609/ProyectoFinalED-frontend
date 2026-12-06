@@ -10,14 +10,16 @@ estructuras viven en el backend (Spring Boot), en el repositorio
 
 ![Diorama de una compañía: máquinas, banda de eventos, tablero P1–P4, bancas de técnicos y camiones del fabricante](docs/captura-diorama.png)
 
-## Las dos vistas
+## Las cuatro vistas
 
 **Compañía (el diorama).** La planta de una compañía en 3D, con una pestaña por compañía. Encima, un HUD en
 HTML con las cifras exactas y los controles:
 - barra superior: iniciar, pausar, paso, reiniciar, deshacer, el interruptor automático/manual, el tick y la
   semilla;
-- panel de la máquina (clic en una máquina): sensores, cola circular con sus índices, carga, parar o
-  arrancar, inyectar un fallo, aprobar overhaul y reemplazar;
+- panel de la máquina (clic en una máquina): la pieza que tiene adentro, sensores, cola circular con sus
+  índices, parar o arrancar, inyectar un fallo, aprobar overhaul y reemplazar;
+- selector de pieza (debajo de las pestañas), almacenes de material con su compra, la bodega con el
+  umbral de envío del camión, y cada pieza en proceso como un cubo junto a su máquina (Entrega 3);
 - panel del juego: caja, ingresos y costos; en modo manual, clasificar el siguiente evento y asignar la
   siguiente orden a un mecánico o a un eléctrico;
 - bitácora y, al terminar la partida (1000 ticks), su resumen.
@@ -29,6 +31,15 @@ HTML con las cifras exactas y los controles:
 - el montículo de overhauls y los técnicos del fabricante, con el botón de despachar el camión;
 - los formularios para crear compañías y máquinas;
 - la gráfica del historial de fallos y de costo, con una ventana [a, b] seleccionable.
+
+**Mapa (Entrega 3).** La ciudad en 3D: el grafo de calles, con las calles con evento de tráfico
+resaltadas y su costo, la ensambladora y las fábricas. Los camiones avanzan por las calles con la ruta de
+Dijkstra punteada hasta su destino, y un panel da las rutas y los eventos con sus cifras.
+
+**Ensambladora (Entrega 3).** Una tarjeta por compañía con el producto que arma su línea, la estación con
+su barra de avance, las piezas recibidas y lo vendido.
+
+![El mapa de la ciudad con los camiones y su ruta de Dijkstra](docs/captura-mapa.png)
 
 ## Cada estructura es un objeto del mundo
 
@@ -48,6 +59,12 @@ el backend. Tampoco dibuja estado interno que la estructura no expone.
 | Montículo (`PriorityQueue`) de solicitudes de overhaul | Panel de overhauls | La **cima** resaltada y el **orden de salida**; no el árbol, porque `PriorityQueue` no expone su arreglo |
 | Cola FIFO de técnicos del fabricante | Panel de overhauls y camiones en el diorama | Los libres en fila; el camión se estaciona junto a la máquina en overhaul |
 | Árbol de segmentos propio (suma y máximo) | Gráfica del historial | El **total** y el **pico** de la ventana [a, b], calculados por el árbol en O(log n); la línea punteada marca el pico |
+| Grafo propio (lista de adyacencia), Entrega 3 | Pestaña Mapa | Cada intersección es un nodo y cada calle una arista; de amarillo a rojo si tiene evento, con su costo |
+| Dijkstra (montículo con descarte perezoso) | Los camiones del mapa | La ruta punteada hasta el destino; cambia cuando el camión llega a una intersección y otro camino quedó más barato |
+| Almacén de materiales (`EnumMap`) | Tres depósitos junto a la fábrica | Se llenan según las existencias; clic para comprar |
+| Cola FIFO de etapas de cada pieza | Un cubo del color de la pieza junto a su máquina | Los ticks que le faltan; se desliza a la máquina siguiente |
+| Bodega (cola FIFO con tope) | Un cuadro de casillas frente a la fábrica | Las piezas en orden de llegada; el camión se lleva las primeras |
+| Ensambladora (líneas por id, `EnumMap` de piezas y ventas) | Pestaña Ensambladora | Una tarjeta por compañía |
 
 ## Stack
 
@@ -114,16 +131,19 @@ el camión del fabricante se hacen con los botones.
 ```
 src/
 ├── api/        → cliente.ts (el único archivo que conoce las rutas) y tipos.ts (copia de docs/API.md)
-├── estado/     → hooks de sondeo: usePlanta (la compañía y los controles), useSuperusuario y useHistorial
+├── estado/     → hooks de sondeo: usePlanta (la compañía y los controles), useSuperusuario, useHistorial,
+│                 useMapa, useEnsambladora y useCatalogo (se pide una vez)
 ├── escena/     → el mundo 3D: un componente por estructura (AnilloLecturas, BandaEventos, TableroPrioridad,
-│                 Tecnicos, PilaDeshacer, Camion) más las máquinas, las etiquetas y la animación de las colas
+│                 Tecnicos, PilaDeshacer, Camion, Almacenes, Bodega, PiezaModelo) más las máquinas, las
+│                 etiquetas y la animación de las colas; Ciudad y VistaMapa son la pestaña del mapa
 ├── hud/        → los paneles HTML sobre la escena y el dashboard del superusuario
 ├── colores.ts  → la paleta única de estados, prioridades y especialidades
 ├── reglas.ts   → reglas del backend que se repiten solo para deshabilitar botones
 └── formato.ts  → dinero y porcentajes
 ```
 
-El estado se pide por **sondeo**: un `GET` cada 500 ms para la compañía y cada segundo para el dashboard,
+El estado se pide por **sondeo**: un `GET` cada 500 ms para la compañía, el mapa y la ensambladora, y cada
+segundo para el dashboard,
 con `setTimeout` encadenado para que nunca haya dos peticiones a la vez. No hay WebSockets.
 
 ## Uso de IA
