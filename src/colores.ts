@@ -1,4 +1,4 @@
-import type { EstadoMaquina, Modo, Prioridad, Recomendacion, Sensor, TipoFallo } from './api/tipos'
+import type { EstadoMaquina, Material, Modo, Prioridad, Recomendacion, Sensor, TipoFallo, TipoPieza } from './api/tipos'
 
 /**
  * Paleta única del frontend. Ningún componente escribe un color de estado o de prioridad a mano:
@@ -95,3 +95,26 @@ export function colorEvento(extra: number): string {
 /** Color de los edificios del mapa: las fábricas y la ensambladora. */
 export const COLOR_FABRICA = '#3b8eea'
 export const COLOR_ENSAMBLADORA = '#a371f7'
+
+/** Color de cada material: su almacén en el diorama y su marca en los paneles (Entrega 3). */
+export const COLOR_MATERIAL: Record<Material, string> = {
+  METAL: '#a7b1bd',
+  POLIMERO: '#56b6c2',
+  ELECTRONICO: '#98c379',
+}
+
+/** Nombre corto de cada material, para las etiquetas del diorama. */
+export const NOMBRE_MATERIAL: Record<Material, string> = {
+  METAL: 'Metal',
+  POLIMERO: 'Polímero',
+  ELECTRONICO: 'Electrónico',
+}
+
+/** Color de cada pieza: el cubo sobre su máquina, en la bodega y en el selector (Entrega 3). */
+export const COLOR_PIEZA: Record<TipoPieza, string> = {
+  TORNILLO: '#8b95a5',
+  EJE: '#d4a373',
+  CARCASA: '#56b6c2',
+  PLACA: '#c678dd',
+  ROTOR: '#e5c07b',
+}

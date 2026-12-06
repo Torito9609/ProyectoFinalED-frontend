@@ -6,9 +6,10 @@ import type { EstadoMaquina } from './api/tipos'
  */
 
 /**
- * Una máquina está libre para un overhaul o un reemplazo si está operando o parada a mano (`Maquina.estaLibre`
- * en el backend). En alarma, detenida, en mantenimiento o en overhaul no lo está.
+ * Una máquina está libre para un overhaul o un reemplazo si está operando o parada a mano y no tiene una
+ * pieza adentro (`Maquina.estaLibre` en el backend). En alarma, detenida, en mantenimiento o en overhaul no lo
+ * está. El ranking no trae `ocupada`: ahí se omite, y si la máquina tiene pieza el backend responde 409.
  */
-export function estaLibre(estado: EstadoMaquina): boolean {
-  return estado === 'OPERANDO' || estado === 'PARADA_MANUAL'
+export function estaLibre(estado: EstadoMaquina, ocupada = false): boolean {
+  return !ocupada && (estado === 'OPERANDO' || estado === 'PARADA_MANUAL')
 }

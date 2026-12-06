@@ -4,10 +4,12 @@ import type {
   EstadoPlanta,
   EstadoSimulacion,
   Magnitud,
+  Material,
   Modo,
   ResumenCompania,
   ResumenPartida,
   TipoFallo,
+  TipoPieza,
 } from '../api/tipos'
 
 /** Cada cuánto se pide el estado al backend (ms). */
@@ -199,8 +201,9 @@ export function usePlanta(idCompania: number) {
     inyectarFallo: (indice: number, indiceSensor: number, magnitud: Magnitud) =>
       accionPlanta(() => api.inyectarFallo(idCompania, indice, indiceSensor, magnitud)),
     pararOArrancar: (indice: number) => accionPlanta(() => api.pararOArrancar(idCompania, indice)),
-    cambiarCarga: (indice: number, carga: number) =>
-      accionPlanta(() => api.cambiarCarga(idCompania, indice, carga)),
+    cambiarPieza: (tipo: TipoPieza | null) => accionPlanta(() => api.cambiarPieza(idCompania, tipo)),
+    comprarMaterial: (material: Material, cantidad: number) =>
+      accionPlanta(() => api.comprarMaterial(idCompania, material, cantidad)),
     deshacer: () => accionPlanta(() => api.deshacer(idCompania)),
     cambiarModo: (modo: Modo) => ejecutar(() => api.cambiarModo(modo)),
     clasificarSiguiente: () => accionPlanta(() => api.clasificarSiguiente(idCompania)),

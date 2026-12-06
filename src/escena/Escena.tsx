@@ -1,11 +1,14 @@
 import { Canvas } from '@react-three/fiber'
 import { useRef } from 'react'
-import type { ColaPrioridad, EventoFallo, Maquina, Tecnico, TipoFallo } from '../api/tipos'
+import type { ColaPrioridad, EventoFallo, Maquina, Material, PiezaEnProceso, Tecnico, TipoFallo, TipoPieza } from '../api/tipos'
+import { Almacenes } from './Almacenes'
 import { AnilloLecturas } from './AnilloLecturas'
 import { BandaEventos } from './BandaEventos'
+import { Bodega } from './Bodega'
 import { Camion } from './Camion'
 import { CapaEtiquetas } from './capaEtiquetas'
 import { MaquinaModelo } from './MaquinaModelo'
+import { PiezaModelo } from './PiezaModelo'
 import { PilaDeshacer } from './PilaDeshacer'
 import { TableroPrioridad } from './TableroPrioridad'
 import { Tecnicos } from './Tecnicos'
@@ -47,6 +50,15 @@ interface PropsEscena {
   seleccionar: (indice: number | null) => void
   /** Sensor cuyos valores colorean la cola circular de la máquina seleccionada. */
   sensorVista: number
+  /** Entrega 3: almacén de materiales, piezas en proceso y bodega. */
+  almacen: Record<Material, number> | null
+  topeMaterial: number
+  piezasEnProceso: PiezaEnProceso[]
+  bodega: TipoPieza[]
+  topeBodega: number
+  nombrePieza: (tipo: TipoPieza) => string
+  seleccionarMaterial: (material: Material) => void
+  abrirBodega: () => void
 }
 
 /**
@@ -54,6 +66,9 @@ interface PropsEscena {
  *
  * La cámara es ortográfica (sin perspectiva) y mira al origen desde la diagonal (1, 1, 1): esa es la
  * vista isométrica. No hay controles de cámara: el diorama siempre se ve igual.
+ *
+ * Distribución (Entrega 3): adelante, a la izquierda los almacenes de material y en el centro la bodega; cada
+ * pieza en proceso es un cubo sobre la base de su máquina.
  *
  * Distribución: las máquinas en una cuadrícula; detrás, la banda de eventos, que termina en el
  * clasificador; a la derecha, el tablero P1–P4, que empieza junto al clasificador y termina en las bancas
@@ -67,6 +82,7 @@ interface PropsEscena {
 export function Escena(props: PropsEscena) {
   const { maquinas, eventos, colaPrioridad, seleccionada, seleccionar, sensorVista } = props
   const { tecnicos, tecnicosLibres, pilaDeshacer } = props
+  const { almacen, piezasEnProceso, bodega } = props
   const filas = Math.max(1, Math.ceil(maquinas.length / COLUMNAS))
   const maquinaSeleccionada = seleccionada === null ? undefined : maquinas[seleccionada]
   /** Contenedor fijo para las etiquetas HTML (ver `CapaEtiquetas`). */
@@ -144,6 +160,23 @@ export function Escena(props: PropsEscena) {
               posicionMaquina={(indice) => posicionDe(indice, maquinas.length)}
             />
             <PilaDeshacer acciones={pilaDeshacer} posicion={posicionEscritorio} />
+            {almacen && (
+              <Almacenes
+                almacen={almacen}
+                tope={props.topeMaterial}
+                posicion={[-mitadX, 0, mitadZ + 2.4]}
+                seleccionar={props.seleccionarMaterial}
+              />
+            )}
+            <Bodega bodega={bodega} tope={props.topeBodega} posicion={[1.2, 0, mitadZ + 2.6]} abrir={props.abrirBodega} />
+            {piezasEnProceso.map((pieza) => (
+              <PiezaModelo
+                key={pieza.id}
+                pieza={pieza}
+                nombre={props.nombrePieza(pieza.tipo)}
+                posicionMaquina={posicionDe(pieza.indiceMaquina, maquinas.length)}
+              />
+            ))}
             {maquinas
               .filter((maquina) => maquina.estado === 'EN_OVERHAUL')
               .map((maquina) => {

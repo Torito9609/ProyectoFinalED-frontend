@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import type { EstadoPlanta, EstadoSimulacion, Modo, ResumenCompania } from '../api/tipos'
 import { NOMBRE_MODO } from '../colores'
 
@@ -18,6 +19,8 @@ interface PropsHud {
   verResumen: () => void
   vista: Vista
   cambiarVista: (vista: Vista) => void
+  /** Lo que va debajo de las pestañas en la vista de compañía: el selector de pieza. */
+  debajo?: ReactNode
 }
 
 /** Las vistas: el diorama de una compañía, el dashboard del superusuario o el mapa de la ciudad. */
@@ -103,6 +106,7 @@ export function Hud(props: PropsHud) {
           ))}
         </div>
       )}
+      {props.vista === 'COMPANIA' && props.debajo}
       {error && <div className="panel error">{error}</div>}
       {aviso && <div className="panel aviso">{aviso}</div>}
     </div>

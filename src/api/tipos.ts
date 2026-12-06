@@ -117,6 +117,8 @@ export interface Maquina {
   recomendacion: Recomendacion
   /** Ya tiene una solicitud esperando en el montículo: no se puede aprobar otra. */
   overhaulPendiente: boolean
+  /** Tiene una pieza adentro (Entrega 3). Sin pieza, su carga es 0 y no falla. */
+  ocupada: boolean
   sensores: Sensor[]
   lecturas: ColaCircular
 }
@@ -194,6 +196,14 @@ export interface EstadoPlanta {
   pilaDeshacer: string[]
   /** De la línea más antigua a la más reciente. */
   bitacora: string[]
+  /** Pieza que fabrica (Entrega 3), o `null` si ninguna. */
+  piezaSeleccionada: TipoPieza | null
+  /** Unidades de cada material (`EnumMap` en el backend). */
+  almacen: Record<Material, number>
+  /** Piezas dentro de la fábrica, en orden de entrada. */
+  piezasEnProceso: PiezaEnProceso[]
+  /** Cola FIFO con tope: la primera es la más antigua, la que se lleva primero el camión. */
+  bodega: TipoPieza[]
 }
 
 /** Totales de una compañía: un elemento de `GET /api/companias` y de `ResumenPartida`. */
@@ -307,6 +317,46 @@ export interface Historial {
 // ---------------------------------------------------------------------------------------------
 // Entrega 3: mapa de la ciudad (sección 4e de docs/API.md del backend)
 // ---------------------------------------------------------------------------------------------
+
+/** Materiales que se compran (Entrega 3). */
+export type Material = 'METAL' | 'POLIMERO' | 'ELECTRONICO'
+
+/** Piezas que fabrica una fábrica (Entrega 3). */
+export type TipoPieza = 'TORNILLO' | 'EJE' | 'CARCASA' | 'PLACA' | 'ROTOR'
+
+/**
+ * Una pieza dentro de la fábrica. Sus etapas pendientes son una cola FIFO en el backend.
+ * `ticksRestantes = 0` significa que terminó su etapa y espera la máquina siguiente.
+ */
+export interface PiezaEnProceso {
+  id: number
+  tipo: TipoPieza
+  indiceMaquina: number
+  ticksRestantes: number
+  etapasPendientes: number
+}
+
+/** Una etapa de la ruta de una pieza. */
+export interface Etapa {
+  tipoMaquina: TipoMaquina
+  carga: number
+  ticks: number
+}
+
+/** Respuesta de `GET /api/catalogo` (sección 4f de docs/API.md del backend). */
+export interface Catalogo {
+  materiales: { codigo: Material; descripcion: string; precio: number }[]
+  piezas: { codigo: TipoPieza; descripcion: string; materiales: Partial<Record<Material, number>>; ruta: Etapa[] }[]
+  productos: {
+    codigo: string
+    descripcion: string
+    piezas: Partial<Record<TipoPieza, number>>
+    ticks: number
+    precio: number
+  }[]
+  topeMaterial: number
+  topeBodega: number
+}
 
 /** Una calle: arista del grafo entre `nodoA` y `nodoB`. Tiene evento si `extraEvento > 0`. */
 export interface Calle {

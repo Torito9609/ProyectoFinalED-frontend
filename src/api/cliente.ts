@@ -9,7 +9,9 @@ import type {
   EstadoOverhauls,
   EstadoPlanta,
   EstadoSimulacion,
+  Catalogo,
   Historial,
+  Material,
   Mapa,
   Magnitud,
   Modo,
@@ -19,6 +21,7 @@ import type {
   TipoFallo,
   TipoMaquina,
   TipoMaquinaCatalogo,
+  TipoPieza,
 } from './tipos'
 
 /** URL base del backend; se puede cambiar con la variable `VITE_API_URL`. */
@@ -140,11 +143,6 @@ export function pararOArrancar(idCompania: number, indiceMaquina: number): Promi
   return pedir('POST', `/api/companias/${idCompania}/maquinas/${indiceMaquina}/parar-o-arrancar`)
 }
 
-/** Cambia la carga (0 a 100). Se puede deshacer. */
-export function cambiarCarga(idCompania: number, indiceMaquina: number, carga: number): Promise<EstadoPlanta> {
-  return pedir('PUT', `/api/companias/${idCompania}/maquinas/${indiceMaquina}/carga`, { carga })
-}
-
 /** Revierte la cima de la pila de deshacer. */
 export function deshacer(idCompania: number): Promise<EstadoPlanta> {
   return pedir('POST', `/api/companias/${idCompania}/deshacer`)
@@ -201,4 +199,23 @@ export function obtenerHistorial(desde?: number, hasta?: number, idCompania?: nu
 /** El grafo de calles con su costo actual, los eventos de tráfico, la ensambladora y las fábricas. */
 export function obtenerMapa(): Promise<Mapa> {
   return pedir('GET', '/api/mapa')
+}
+
+// ---------------------------------------------------------------------------------------------
+// Producción: catálogo, pieza y materiales (Entrega 3)
+// ---------------------------------------------------------------------------------------------
+
+/** Materiales, piezas con su ruta y productos. No cambia durante la partida. */
+export function obtenerCatalogo(): Promise<Catalogo> {
+  return pedir('GET', '/api/catalogo')
+}
+
+/** Cambia la pieza que fabrica la compañía (`null` es ninguna). Se puede deshacer. */
+export function cambiarPieza(idCompania: number, tipo: TipoPieza | null): Promise<EstadoPlanta> {
+  return pedir('PUT', `/api/companias/${idCompania}/pieza`, { tipo })
+}
+
+/** Compra material: se cobra de la caja. No se deshace. */
+export function comprarMaterial(idCompania: number, material: Material, cantidad: number): Promise<EstadoPlanta> {
+  return pedir('POST', `/api/companias/${idCompania}/materiales`, { material, cantidad })
 }
