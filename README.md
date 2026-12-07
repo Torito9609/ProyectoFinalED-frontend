@@ -1,4 +1,4 @@
-# Simulador de Monitoreo y Mantenimiento de Planta — Fronten
+# Simulador de Monitoreo y Mantenimiento de Planta — Frontend
 
 Proyecto del curso **Estructuras de Datos** — Universidad Nacional de Colombia.
 Equipo: **Cristian Robayo** y **Kevin Toro**.
