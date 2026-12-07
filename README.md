@@ -139,7 +139,7 @@ src/
 ├── hud/        → los paneles HTML sobre la escena y el dashboard del superusuario
 ├── colores.ts  → la paleta única de estados, prioridades y especialidades
 ├── reglas.ts   → reglas del backend que se repiten solo para deshabilitar botones
-└── formato.ts  → dinero y porcentajes
+└── formato.ts  → dinero y porcentajes.
 ```
 
 El estado se pide por **sondeo**: un `GET` cada 500 ms para la compañía, el mapa y la ensambladora, y cada
